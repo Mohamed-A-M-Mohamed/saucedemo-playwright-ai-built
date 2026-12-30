@@ -1,6 +1,7 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export class CheckoutInformationPage {
+  readonly form: Locator;
   readonly firstName: Locator;
   readonly lastName: Locator;
   readonly postalCode: Locator;
@@ -9,18 +10,19 @@ export class CheckoutInformationPage {
   readonly cancelButton: Locator;
 
   constructor(page: Page) {
-    this.firstName = page.locator('[data-test="firstName"]');
-    this.lastName = page.locator('[data-test="lastName"]');
-    this.postalCode = page.locator('[data-test="postalCode"]');
-    this.error = page.locator('[data-test="error"]');
-    this.continueButton = page.getByRole("button", { name: "Continue" });
-    this.cancelButton = page.getByRole("button", { name: "Cancel" });
+    this.form = page.getByRole("form", { name: "Checkout information" });
+    this.firstName = this.form.locator('[data-test="firstName"]');
+    this.lastName = this.form.locator('[data-test="lastName"]');
+    this.postalCode = this.form.locator('[data-test="postalCode"]');
+    this.error = this.form.locator('[data-test="error"]');
+    this.continueButton = this.form.getByRole("button", { name: "Continue", exact: true });
+    this.cancelButton = this.form.getByRole("button", { name: "Cancel", exact: true });
   }
 
   async fillInformation(firstName: string, lastName: string, postalCode: string): Promise<void> {
-    await this.firstName.fill(firstName);
-    await this.lastName.fill(lastName);
-    await this.postalCode.fill(postalCode);
+    await this.fillAndCommit(this.firstName, firstName);
+    await this.fillAndCommit(this.lastName, lastName);
+    await this.fillAndCommit(this.postalCode, postalCode);
   }
 
   async continue(): Promise<void> {
@@ -29,5 +31,12 @@ export class CheckoutInformationPage {
 
   async cancel(): Promise<void> {
     await this.cancelButton.click();
+  }
+
+  private async fillAndCommit(field: Locator, value: string): Promise<void> {
+    await field.click();
+    await field.pressSequentially(value);
+    await expect(field).toHaveValue(value);
+    await field.press("Tab");
   }
 }
