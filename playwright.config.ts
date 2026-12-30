@@ -7,6 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [["html", { open: "never" }]],
+  expect: { toPass: { timeout: 5_000 } },
   use: {
     baseURL: "https://www.saucedemo.com",
     trace: "retain-on-failure",

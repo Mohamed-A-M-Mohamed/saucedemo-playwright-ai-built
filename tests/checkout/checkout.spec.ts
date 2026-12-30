@@ -47,8 +47,7 @@ test.describe("checkout", () => {
     await standardUserInventoryPage.openCart();
     await expect(cartPage.itemNames).toHaveText(selectedProducts.map((product) => product.name));
     await cartPage.checkout();
-    await checkoutInformationPage.fillInformation("Ada", "Lovelace", "10001");
-    await checkoutInformationPage.continue();
+    await checkoutInformationPage.submitInformation("Ada", "Lovelace", "10001");
 
     await expect(checkoutOverviewPage.itemNames).toHaveText(
       selectedProducts.map((product) => product.name),

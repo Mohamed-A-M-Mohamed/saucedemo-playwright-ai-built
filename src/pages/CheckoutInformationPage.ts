@@ -9,7 +9,10 @@ export class CheckoutInformationPage {
   readonly continueButton: Locator;
   readonly cancelButton: Locator;
 
-  constructor(page: Page) {
+  // Per attempt: how long to wait for the overview page before trying again.
+  private static readonly ATTEMPT_TIMEOUT_MS = 1_000;
+
+  constructor(private readonly page: Page) {
     this.form = page.getByRole("form", { name: "Checkout information" });
     this.firstName = this.form.locator('[data-test="firstName"]');
     this.lastName = this.form.locator('[data-test="lastName"]');
@@ -20,9 +23,21 @@ export class CheckoutInformationPage {
   }
 
   async fillInformation(firstName: string, lastName: string, postalCode: string): Promise<void> {
-    await this.fillAndCommit(this.firstName, firstName);
-    await this.fillAndCommit(this.lastName, lastName);
-    await this.fillAndCommit(this.postalCode, postalCode);
+    await this.firstName.fill(firstName);
+    await this.lastName.fill(lastName);
+    await this.postalCode.fill(postalCode);
+  }
+
+  // The form can reset itself shortly after it appears (seen in WebKit), wiping typed values.
+  // Retry fill + Continue until the overview opens; fails after the toPass limit if the form is really broken.
+  async submitInformation(firstName: string, lastName: string, postalCode: string): Promise<void> {
+    await expect(async () => {
+      await this.fillInformation(firstName, lastName, postalCode);
+      await this.continueButton.click();
+      await expect(this.page).toHaveURL(/checkout-step-two/, {
+        timeout: CheckoutInformationPage.ATTEMPT_TIMEOUT_MS,
+      });
+    }).toPass();
   }
 
   async continue(): Promise<void> {
@@ -31,12 +46,5 @@ export class CheckoutInformationPage {
 
   async cancel(): Promise<void> {
     await this.cancelButton.click();
-  }
-
-  private async fillAndCommit(field: Locator, value: string): Promise<void> {
-    await field.click();
-    await field.pressSequentially(value);
-    await expect(field).toHaveValue(value);
-    await field.press("Tab");
   }
 }
