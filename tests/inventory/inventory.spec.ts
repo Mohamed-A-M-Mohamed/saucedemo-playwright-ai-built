@@ -1,7 +1,7 @@
 import { expect, test } from "../../src/fixtures";
 import type { InventoryProduct, InventorySortLabel } from "../../src/pages/InventoryPage";
 
-const sortModes: {
+const nameSortModes: {
   label: InventorySortLabel;
   compare: (left: InventoryProduct, right: InventoryProduct) => number;
 }[] = [
@@ -13,14 +13,14 @@ const sortModes: {
     label: "Name (Z to A)",
     compare: (left, right) => right.name.localeCompare(left.name),
   },
-  {
-    label: "Price (low to high)",
-    compare: (left, right) => left.price - right.price,
-  },
-  {
-    label: "Price (high to low)",
-    compare: (left, right) => right.price - left.price,
-  },
+];
+
+const priceSortModes: {
+  label: InventorySortLabel;
+  compare: (left: number, right: number) => number;
+}[] = [
+  { label: "Price (low to high)", compare: (left, right) => left - right },
+  { label: "Price (high to low)", compare: (left, right) => right - left },
 ];
 
 test.describe("inventory", () => {
@@ -33,7 +33,7 @@ test.describe("inventory", () => {
     ).toBe(true);
   });
 
-  for (const mode of sortModes) {
+  for (const mode of nameSortModes) {
     test(`sorts products by ${mode.label}`, async ({ standardUserInventoryPage }) => {
       const products = await standardUserInventoryPage.getProducts();
       const expectedNames = [...products].sort(mode.compare).map((product) => product.name);
@@ -41,6 +41,15 @@ test.describe("inventory", () => {
       await standardUserInventoryPage.sortBy(mode.label);
 
       await expect(standardUserInventoryPage.productNames).toHaveText(expectedNames);
+    });
+  }
+
+  for (const mode of priceSortModes) {
+    test(`sorts displayed prices using ${mode.label}`, async ({ standardUserInventoryPage }) => {
+      await standardUserInventoryPage.sortBy(mode.label);
+
+      const displayedPrices = await standardUserInventoryPage.getProductPrices();
+      expect(displayedPrices).toEqual([...displayedPrices].sort(mode.compare));
     });
   }
 

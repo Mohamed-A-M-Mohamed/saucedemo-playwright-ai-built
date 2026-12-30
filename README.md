@@ -9,9 +9,11 @@ The current framework includes:
 
 - Playwright configuration for Chromium, Firefox, and WebKit
 - TypeScript, ESLint, Prettier, Husky, and lint-staged
-- `LoginPage` and `InventoryPage` page objects provided through shared fixtures
+- Login, inventory, cart, and checkout page objects provided through shared fixtures
 - Login happy-path and error-state tests
 - Inventory product-list, dynamic four-mode sorting, and add/remove cart-badge tests
+- Cart navigation, persistence, and removal tests
+- Checkout validation, cancellation, completion, and computed-total checks
 - GitHub Actions CI
 
 ## Setup

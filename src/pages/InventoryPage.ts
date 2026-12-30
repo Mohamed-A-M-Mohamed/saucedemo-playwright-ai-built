@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { parseCurrencyCents } from "../utils/currency";
 
 export type InventoryProduct = {
   name: string;
@@ -15,6 +16,7 @@ export class InventoryPage {
   readonly productPrices: Locator;
   readonly sortControl: Locator;
   readonly cartBadge: Locator;
+  readonly cartLink: Locator;
 
   constructor(page: Page) {
     this.title = page.locator('[data-test="title"]');
@@ -23,6 +25,7 @@ export class InventoryPage {
     this.productPrices = this.productCards.locator('[data-test="inventory-item-price"]');
     this.sortControl = page.getByRole("combobox", { name: "Sort products" });
     this.cartBadge = page.locator('[data-test="shopping-cart-badge"]');
+    this.cartLink = page.locator('[data-test="shopping-cart-link"]');
   }
 
   async getProducts(): Promise<InventoryProduct[]> {
@@ -41,7 +44,7 @@ export class InventoryPage {
 
     return names.map((name, index) => ({
       name: name.trim(),
-      price: Number(prices[index].replace("$", "").trim()),
+      price: parseCurrencyCents(prices[index]) / 100,
     }));
   }
 
@@ -52,6 +55,17 @@ export class InventoryPage {
   async getProductNames(): Promise<string[]> {
     await this.waitForProducts();
     return (await this.productNames.allTextContents()).map((name) => name.trim());
+  }
+
+  async getProductPrices(): Promise<number[]> {
+    await this.waitForProducts();
+    return Promise.all(
+      (await this.productPrices.allTextContents()).map((price) => parseCurrencyCents(price) / 100),
+    );
+  }
+
+  async openCart(): Promise<void> {
+    await this.cartLink.click();
   }
 
   async addProductToCart(name: string): Promise<void> {
