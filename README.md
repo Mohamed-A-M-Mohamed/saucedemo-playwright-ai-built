@@ -3,15 +3,15 @@
 An end-to-end test framework for [SauceDemo](https://www.saucedemo.com) using Playwright and
 TypeScript.
 
-## Step 1 scope
+## Implemented so far
 
-This initial implementation provides:
+The current framework includes:
 
 - Playwright configuration for Chromium, Firefox, and WebKit
 - TypeScript, ESLint, Prettier, Husky, and lint-staged
-- A `LoginPage` page object
-- An `InventoryPage` title locator and shared page-object fixtures
+- `LoginPage` and `InventoryPage` page objects provided through shared fixtures
 - Login happy-path and error-state tests
+- Inventory product-list, dynamic four-mode sorting, and add/remove cart-badge tests
 - GitHub Actions CI
 
 ## Setup
@@ -43,8 +43,8 @@ npm run format:check
 
 ## Locator strategy
 
-Login locators prefer stable `data-test` attributes. The Login button uses an accessible role
-because the role identifies the action without coupling it to markup.
+Page objects use stable `data-test` attributes where available and accessible roles for user-facing
+controls. Tests assert through page-object locators rather than querying the DOM directly.
 
 ## TypeScript module setup
 

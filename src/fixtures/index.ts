@@ -1,10 +1,12 @@
 import { expect, test as base } from "@playwright/test";
 import { InventoryPage } from "../pages/InventoryPage";
 import { LoginPage } from "../pages/LoginPage";
+import { users } from "../test-data/users";
 
 type PageObjects = {
   loginPage: LoginPage;
   inventoryPage: InventoryPage;
+  standardUserInventoryPage: InventoryPage;
 };
 
 export const test = base.extend<PageObjects>({
@@ -13,6 +15,12 @@ export const test = base.extend<PageObjects>({
   },
   inventoryPage: async ({ page }, use) => {
     await use(new InventoryPage(page));
+  },
+  standardUserInventoryPage: async ({ page, loginPage, inventoryPage }, use) => {
+    await loginPage.goto();
+    await loginPage.login(users.standard.username, users.standard.password);
+    await page.waitForURL("**/inventory.html");
+    await use(inventoryPage);
   },
 });
 
