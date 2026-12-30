@@ -1,5 +1,6 @@
 import { expect, test } from "../../src/fixtures";
 import type { InventoryProduct, InventorySortLabel } from "../../src/pages/InventoryPage";
+import { parseCurrencyCents } from "../../src/utils/currency";
 
 const nameSortModes: {
   label: InventorySortLabel;
@@ -46,10 +47,14 @@ test.describe("inventory", () => {
 
   for (const mode of priceSortModes) {
     test(`sorts displayed prices using ${mode.label}`, async ({ standardUserInventoryPage }) => {
+      const pricesBeforeSort = await standardUserInventoryPage.getProductPriceTexts();
+      const expectedPrices = [...pricesBeforeSort].sort((left, right) =>
+        mode.compare(parseCurrencyCents(left), parseCurrencyCents(right)),
+      );
+
       await standardUserInventoryPage.sortBy(mode.label);
 
-      const displayedPrices = await standardUserInventoryPage.getProductPrices();
-      expect(displayedPrices).toEqual([...displayedPrices].sort(mode.compare));
+      await expect(standardUserInventoryPage.productPrices).toHaveText(expectedPrices);
     });
   }
 
